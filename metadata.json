@@ -1,0 +1,6 @@
+{
+  "name": "Auto Damage AI Estimator",
+  "description": "დაზიანებული ავტომობილის AI ანალიზი, დაზიანებების დიაგნოსტიკა და შეკეთების ხარჯთაღრიცხვა ახალი, მეორადი და ბიუჯეტური ნაწილებით.",
+  "requestFramePermissions": ["camera"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
