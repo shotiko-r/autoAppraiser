@@ -70,7 +70,38 @@ function getGenAI(): GoogleGenAI | null {
     },
   });
 }
+// Retry transient Gemini API failures such as temporary overloads.
+async function generateContentWithRetry(
+  ai: GoogleGenAI,
+  request: Parameters<typeof ai.models.generateContent>[0],
+  maxRetries = 3,
+) {
+  const retryableStatuses = new Set([408, 429, 500, 502, 503, 504]);
 
+  for (let attempt = 0; attempt <= maxRetries; attempt++) {
+    try {
+      return await ai.models.generateContent(request);
+    } catch (error: any) {
+      const status = Number(error?.status ?? error?.code);
+
+      if (!retryableStatuses.has(status) || attempt === maxRetries) {
+        throw error;
+      }
+
+      const delayMs =
+        1000 * 2 ** attempt + Math.floor(Math.random() * 500);
+
+      console.warn(
+        `Gemini request failed with ${status}. ` +
+        `Retrying in ${delayMs}ms (attempt ${attempt + 1}/${maxRetries})`,
+      );
+
+      await new Promise((resolve) => setTimeout(resolve, delayMs));
+    }
+  }
+
+  throw new Error("Gemini request failed after retries.");
+}
 // Health check
 app.get("/api/health", (_req, res) => {
   res.json({
@@ -200,7 +231,7 @@ ${additionalNotes ? `დამატებითი დეტალები: ${
 
     contentParts.push({ text: prompt });
 
-    const response = await ai.models.generateContent({
+    const response = await generateContentWithRetry(ai, {
       model: "gemini-3.8-flash",
       contents: contentParts,
       config: {
