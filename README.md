@@ -8,7 +8,7 @@ AI-assisted vehicle damage inspection and repair-cost estimation for the Georgia
 - Express API server
 - Google Gemini API (`gemini-3.8-flash`) for multimodal analysis
 - Browser localStorage for client-side report history
-- Docker image suitable for usectl deployment
+- Node.js deployment via usectl automatic stack detection
 
 ## Local development
 
@@ -33,9 +33,9 @@ NODE_ENV=production GEMINI_API_KEY=... npm start
 
 The production server listens on `PORT` (default `3000`).
 
-## Docker
+## usectl deployment without a Dockerfile
 
-The repository contains a standard `Dockerfile` (not `Dockerfile.txt`). The image exposes port `3000` and expects `GEMINI_API_KEY` at runtime.
+Use the `feature/dockerless-deploy` branch, set the web app port to `3000`, and inject `GEMINI_API_KEY` at runtime only. The root `app.vite.config.ts` is intentionally named differently to prevent static-only Vite detection. Node starts the Express API and serves the built React app. If `dist/` is absent, `npm start` builds it first. Verify `GET /api/health` and the UI before promoting this experimental branch.
 
 ## Important product notes
 
